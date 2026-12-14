@@ -1,4 +1,6 @@
 orders.json
+_menu.txt
+_menu_extract/
 *.log
 .DS_Store
 Thumbs.db
