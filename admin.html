@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Тянь-Шань — кухня</title>
+  <meta name="theme-color" content="#141311">
+  <link rel="icon" href="assets/logo.jpg">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <div>
+        <p class="eyebrow">Тянь-Шань</p>
+        <h1>Заказы кухни</h1>
+      </div>
+      <a class="menu-link" href="index.html">← Вернуться в меню</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="stats" aria-label="Статистика">
+      <div><span>Новые</span><strong id="new-count">0</strong></div>
+      <div><span>Готовятся</span><strong id="cooking-count">0</strong></div>
+      <div><span>Готовы</span><strong id="ready-count">0</strong></div>
+    </section>
+
+    <div class="toolbar">
+      <h2>Текущие заказы</h2>
+      <button id="clear-done" type="button">Удалить выполненные</button>
+    </div>
+    <div class="orders" id="orders"></div>
+    <p class="empty" id="empty">Новых заказов пока нет.</p>
+  </main>
+
+  <script src="admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QR-коды столов — Тянь-Шань</title>
+  <link rel="stylesheet" href="admin.css">
+  <script src="qrcode.min.js"></script>
+</head>
+<body>
+  <main class="wrap">
+    <div class="bar">
+      <div>
+        <p class="eyebrow">Тянь-Шань</p>
+        <h1>QR-коды столов</h1>
+      </div>
+      <a class="menu-link" href="admin.html">Кухня →</a>
+    </div>
+    <section class="tables" id="tables"></section>
+  </main>
+  <script>
+    const tables = document.getElementById("tables");
+    const host = window.location.host;
+    tables.innerHTML = Array.from({ length: 20 }, (_, index) => {
+      const table = index + 1;
+      return `<article class="table-card"><h2>Стол ${table}</h2><div class="qr" data-table="${table}" aria-label="QR-код стола ${table}"></div><a href="/index.html?table=${table}" target="_blank">Открыть меню</a></article>`;
+    }).join("");
+    document.querySelectorAll(".qr").forEach((element) => {
+      new QRCode(element, {
+        text: `http://${host}/index.html?table=${element.dataset.table}`,
+        width: 220,
+        height: 220,
+        correctLevel: QRCode.CorrectLevel.M
+      });
+    });
+  </script>
+</body>
+</html>
