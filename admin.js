@@ -1,5 +1,7 @@
 const ordersEl = document.getElementById("orders");
 const emptyEl = document.getElementById("empty");
+const ORDERS_KEY = "ts-orders";
+const isStaticHost = window.location.protocol === "file:" || window.location.hostname.endsWith("github.io");
 
 const statusLabels = {
   new: "Новый",
@@ -21,12 +23,25 @@ function esc(value) {
 }
 
 async function readOrders() {
+  if (isStaticHost) {
+    const saved = JSON.parse(localStorage.getItem(ORDERS_KEY) || "[]");
+    return Array.isArray(saved) ? saved : [];
+  }
   const response = await fetch("/api/orders", { cache: "no-store" });
   if (!response.ok) throw new Error("Не удалось загрузить заказы");
   return response.json();
 }
 
 async function updateStatus(orderId, status) {
+  if (isStaticHost) {
+    const orders = await readOrders();
+    const order = orders.find((entry) => entry.id === orderId);
+    if (!order) throw new Error("Заказ не найден");
+    order.status = status;
+    localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
+    await render();
+    return;
+  }
   const response = await fetch(`/api/orders/${encodeURIComponent(orderId)}`, {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
@@ -94,6 +109,14 @@ ordersEl.addEventListener("click", async (event) => {
 
 document.getElementById("clear-done").addEventListener("click", async () => {
   const orders = await readOrders();
+  if (isStaticHost) {
+    localStorage.setItem(
+      ORDERS_KEY,
+      JSON.stringify(orders.filter((order) => order.status !== "done"))
+    );
+    await render();
+    return;
+  }
   await Promise.all(
     orders
       .filter((order) => order.status === "done")

@@ -433,6 +433,8 @@ const cartCountEl = document.getElementById("cart-count");
 const cartTotalEl = document.getElementById("cart-total");
 const formMessageEl = document.getElementById("form-message");
 const CART_KEY = "ts-cart";
+const ORDERS_KEY = "ts-orders";
+const isStaticHost = window.location.protocol === "file:" || window.location.hostname.endsWith("github.io");
 const tableFromUrl = new URLSearchParams(window.location.search).get("table")?.trim() || "";
 
 let cart = [];
@@ -666,14 +668,19 @@ cartForm.addEventListener("submit", async (event) => {
     status: "new"
   };
   try {
-    const response = await fetch("/api/orders", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(order)
-    });
-    if (!response.ok) {
-      const result = await response.json();
-      throw new Error(result.error || "Order failed");
+    if (isStaticHost) {
+      const orders = JSON.parse(localStorage.getItem(ORDERS_KEY) || "[]");
+      localStorage.setItem(ORDERS_KEY, JSON.stringify([order, ...(Array.isArray(orders) ? orders : [])]));
+    } else {
+      const response = await fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(order)
+      });
+      if (!response.ok) {
+        const result = await response.json();
+        throw new Error(result.error || "Order failed");
+      }
     }
     cart = [];
     saveCart();
